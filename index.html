@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oración por la Paz — Turnos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#1c1b18; --grey:#6f6d66; --faint:#a6a39a;
+    --line:#e2ded3; --accent:#2f3e63; --soft:#f3f0e8;
+    --display:'Fraunces',Georgia,serif; --body:'Newsreader',Georgia,serif; --label:'Archivo',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;padding:clamp(1.2rem,4vw,3rem) clamp(1rem,4vw,2rem);}
+  .wrap{max-width:760px;margin:0 auto}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+  .kicker{font-family:var(--label);font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+  h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.04;letter-spacing:-.01em}
+  .lede{font-size:1.02rem;color:var(--grey);max-width:52ch;margin-top:.9rem}
+
+  .lang{display:flex;gap:.1rem;font-family:var(--label);font-size:12px;font-weight:500;flex-shrink:0}
+  .lang button{background:none;border:1px solid var(--line);color:var(--grey);padding:.3rem .55rem;cursor:pointer}
+  .lang button.on{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+
+  .tznote{font-family:var(--label);font-size:12px;color:var(--faint);letter-spacing:.02em;margin-top:1rem}
+  .rule{height:1px;background:var(--line);margin:1.6rem 0}
+
+  .days{display:flex;gap:.3rem;overflow-x:auto;padding-bottom:.4rem;-webkit-overflow-scrolling:touch}
+  .day-tab{flex:0 0 auto;font-family:var(--label);font-size:13px;font-weight:500;background:none;border:1px solid var(--line);
+    color:var(--grey);padding:.5rem .7rem;cursor:pointer;text-align:center;line-height:1.2;min-width:54px;border-radius:3px}
+  .day-tab .n{display:block;font-size:16px;color:var(--ink)}
+  .day-tab.on{background:var(--accent);border-color:var(--accent)}
+  .day-tab.on,.day-tab.on .n{color:var(--paper)}
+  .day-tab .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:3px}
+  .day-tab.on .dot{background:var(--paper)}
+  .day-tab .dot.none{background:transparent}
+
+  .daysum{font-family:var(--label);font-size:13px;color:var(--grey);margin:1.2rem 0 .8rem;letter-spacing:.02em}
+
+  .slot{border-top:1px solid var(--line);padding:.7rem 0;display:flex;flex-direction:column}
+  .slot:last-child{border-bottom:1px solid var(--line)}
+  .slot-head{display:flex;align-items:center;gap:.8rem}
+  .slot-time{font-family:var(--label);font-size:14px;font-weight:600;color:var(--ink);min-width:104px;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .slot-people{flex:1;font-size:.96rem;display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center}
+  .slot-people .empty{color:var(--faint);font-style:italic;font-size:.92rem}
+  .person{display:inline-flex;align-items:center;gap:.32rem}
+  .person .gdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .person.solo .gdot{display:none}
+  .join{font-family:var(--label);font-size:12px;font-weight:500;background:none;border:none;color:var(--accent);
+    cursor:pointer;border-bottom:1px solid var(--accent);padding:0;flex-shrink:0;line-height:1.4}
+  .join:hover{opacity:.6}
+
+  .form{margin-top:.7rem;margin-left:0;display:none;flex-direction:column;gap:.5rem;background:var(--soft);padding:.9rem;border-radius:4px}
+  .form.open{display:flex}
+  .form .grp{display:flex;flex-direction:column;gap:.2rem}
+  .form label{font-family:var(--label);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+  .form input[type=text],.form input[type=email]{font-family:var(--body);font-size:.95rem;color:var(--ink);
+    background:#fff;border:1px solid var(--line);padding:.5rem .6rem;width:100%}
+  .form input:focus{outline:none;border-color:var(--accent)}
+  .form .check{flex-direction:row;align-items:center;gap:.45rem;font-family:var(--label);font-size:13px;color:var(--ink);cursor:pointer;text-transform:none;letter-spacing:0}
+  .form .check input{width:auto}
+  .form .grupo-wrap{display:none}
+  .form .grupo-wrap.show{display:flex}
+  .form .actions{display:flex;gap:.8rem;align-items:center;margin-top:.2rem}
+  .form button.submit{font-family:var(--label);font-size:13px;font-weight:500;background:var(--accent);color:var(--paper);border:none;padding:.55rem .9rem;cursor:pointer}
+  .form button.submit:disabled{opacity:.5}
+  .form button.cancel{font-family:var(--label);font-size:12px;color:var(--grey);background:none;border:none;cursor:pointer;text-decoration:underline}
+
+  .state{font-family:var(--label);font-size:13px;color:var(--grey);padding:2rem 0}
+  .banner{font-family:var(--label);font-size:12px;background:#fff;border:1px dashed var(--accent);color:var(--accent);padding:.6rem .8rem;margin:1rem 0}
+  .foot{font-family:var(--label);font-size:12px;color:var(--faint);margin-top:2.5rem;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker" id="kicker">Cadena de oración</div>
+      <h1 id="title">Oración por la Paz</h1>
+    </div>
+    <div class="lang">
+      <button id="lang-es" class="on" onclick="setLang('es')">ES</button>
+      <button id="lang-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+  <p class="lede" id="lede"></p>
+  <div class="tznote" id="tznote"></div>
+  <div class="rule"></div>
+
+  <div id="banner" class="banner" style="display:none"></div>
+
+  <div class="days" id="days"></div>
+  <div class="daysum" id="daysum"></div>
+  <div id="slots" class="state">…</div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+/* ===== CONFIG ===== */
+const CONFIG = {
+  endpoint: "https://script.google.com/macros/s/AKfycbxiYDkiW_gGU7_gC2ZPLiHow6IHbfPUnOB61OuLFsf1FNcBqDS9U3xjRO9-aiI4WHpx1w/exec"
+};
+const TZ = "America/Argentina/Mendoza";
+const SLOT_MIN = 40;                 // duración del turno
+const N_SLOTS = Math.floor(24*60/SLOT_MIN); // 36
+
+/* ===== i18n ===== */
+const T = {
+  es:{
+    kicker:"Cadena de oración", title:"Oración por la Paz",
+    lede:"Una cadena de oración continua por la paz mundial. Elegí un turno de 40 minutos y sumate: cada turno cubierto es más oración por la paz. Los turnos se renuevan cada semana.",
+    tz:"Horarios en hora de Argentina (GMT-3).",
+    days:["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],
+    months:["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
+    summary:(c)=>`${c} de ${N_SLOTS} turnos cubiertos`,
+    empty:"Disponible", join:"Sumarme",
+    name:"Nombre", email:"Email", group_check:"Voy a rezar en grupo",
+    group_name:"Nombre del grupo", confirm:"Confirmar", cancel:"cancelar",
+    loading:"Cargando turnos…", error:"No se pudieron cargar los turnos.",
+    demo:"Modo demo — configurá CONFIG.endpoint para activar las inscripciones reales.",
+    foot:"Tus datos quedan registrados de forma privada. El email solo se usa para coordinar y nunca aparece en este tablero público.",
+    week:"Semana del"
+  },
+  en:{
+    kicker:"Prayer chain", title:"Prayer for Peace",
+    lede:"A continuous prayer chain for world peace. Pick a 40-minute slot and join in: every covered slot is more prayer for peace. Slots renew every week.",
+    tz:"Times shown in Argentina time (GMT-3).",
+    days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+    months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    summary:(c)=>`${c} of ${N_SLOTS} slots covered`,
+    empty:"Available", join:"Join",
+    name:"Name", email:"Email", group_check:"I'll pray as a group",
+    group_name:"Group name", confirm:"Confirm", cancel:"cancel",
+    loading:"Loading slots…", error:"Could not load the slots.",
+    demo:"Demo mode — set CONFIG.endpoint to enable real sign-ups.",
+    foot:"Your data is stored privately. Your email is only used to coordinate and never appears on this public board.",
+    week:"Week of"
+  }
+};
+let lang = "es";
+const L = () => T[lang];
+
+/* ===== fecha / semana ===== */
+function hoyTZ(){
+  const f=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"});
+  const [y,m,d]=f.format(new Date()).split("-").map(Number);
+  return new Date(Date.UTC(y,m-1,d,12,0,0));
+}
+function lunes(){const t=hoyTZ();const dow=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dow);return t;}
+function key(d){return d.toISOString().slice(0,10);}
+function semana(){const b=lunes();return Array.from({length:7},(_,i)=>{const d=new Date(b);d.setUTCDate(b.getUTCDate()+i);return{key:key(d),idx:i,num:d.getUTCDate()};});}
+
+/* ===== turnos (36) ===== */
+function slots(){
+  return Array.from({length:N_SLOTS},(_,i)=>{
+    const a=i*SLOT_MIN, b=a+SLOT_MIN;
+    const hh=x=>String(Math.floor(x/60)%24).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
+    return {start:hh(a), end:hh(b)};
+  });
+}
+const SLOTS = slots();
+
+/* ===== color de grupo ===== */
+const GCOLORS=["#2f3e63","#7a5230","#3d6b53","#7a3a4e","#5a4a7a","#2c6670","#8a6d1f"];
+function colorGrupo(nombre){
+  let h=0; for(let i=0;i<nombre.length;i++) h=(h*31+nombre.charCodeAt(i))>>>0;
+  return GCOLORS[h%GCOLORS.length];
+}
+
+/* ===== estado ===== */
+let INSCRIPCIONES=[];
+let diaSel=null;
+
+async function cargar(){
+  if(!CONFIG.endpoint){
+    showBanner(L().demo); INSCRIPCIONES=demo(); aplicarTextos(); render(); return;
+  }
+  try{
+    const r=await fetch(CONFIG.endpoint,{method:"GET"});
+    const j=await r.json();
+    INSCRIPCIONES=j.inscripciones||[];
+    aplicarTextos(); render();
+  }catch(e){
+    aplicarTextos();
+    document.getElementById("slots").innerHTML='<div class="state">'+L().error+'</div>';
+  }
+}
+function demo(){
+  const w=semana();
+  return [
+    {fecha:w[0].key,turno:"06:00",nombre:"María L.",grupo:""},
+    {fecha:w[0].key,turno:"21:20",nombre:"Diego R.",grupo:"Familia R."},
+    {fecha:w[0].key,turno:"21:20",nombre:"Ana R.",grupo:"Familia R."},
+    {fecha:w[0].key,turno:"21:20",nombre:"Sofía R.",grupo:"Familia R."},
+    {fecha:w[2].key,turno:"12:40",nombre:"Lucía F.",grupo:""},
+  ];
+}
+function showBanner(t){const b=document.getElementById("banner");b.style.display="block";b.textContent=t;}
+
+function aplicarTextos(){
+  document.documentElement.lang=lang;
+  document.getElementById("kicker").textContent=L().kicker;
+  document.getElementById("title").textContent=L().title;
+  document.getElementById("lede").textContent=L().lede;
+  document.getElementById("tznote").textContent=L().tz;
+  document.getElementById("foot").textContent=L().foot;
+}
+
+function render(){
+  const w=semana();
+  if(diaSel===null){const t=key(hoyTZ()); diaSel=w.some(d=>d.key===t)?t:w[0].key;}
+
+  // pestañas de días
+  const days=document.getElementById("days"); days.innerHTML="";
+  w.forEach(d=>{
+    const cubierto=INSCRIPCIONES.some(i=>i.fecha===d.key);
+    const b=document.createElement("button");
+    b.className="day-tab"+(d.key===diaSel?" on":"");
+    b.innerHTML=`${L().days[d.idx]}<span class="n">${d.num}</span><span class="dot ${cubierto?"":"none"}"></span>`;
+    b.onclick=()=>{diaSel=d.key;render();};
+    days.appendChild(b);
+  });
+
+  // resumen del día
+  const turnosCubiertos=new Set(INSCRIPCIONES.filter(i=>i.fecha===diaSel).map(i=>i.turno)).size;
+  document.getElementById("daysum").textContent=L().summary(turnosCubiertos);
+
+  // 36 turnos
+  const cont=document.getElementById("slots"); cont.className=""; cont.innerHTML="";
+  SLOTS.forEach(s=>{
+    const gente=INSCRIPCIONES.filter(i=>i.fecha===diaSel && i.turno===s.start);
+    const slot=document.createElement("div"); slot.className="slot";
+
+    const people=gente.length
+      ? gente.map(g=>{
+          const solo=!g.grupo;
+          const col=solo?"transparent":colorGrupo(g.grupo);
+          const titulo=g.grupo?` title="${escAttr(g.grupo)}"`:"";
+          return `<span class="person ${solo?"solo":""}"${titulo}><span class="gdot" style="background:${col}"></span>${esc(g.nombre)}</span>`;
+        }).join("")
+      : `<span class="empty">${L().empty}</span>`;
+
+    slot.innerHTML=`
+      <div class="slot-head">
+        <span class="slot-time">${s.start} – ${s.end}</span>
+        <span class="slot-people">${people}</span>
+        <button class="join">${L().join}</button>
+      </div>
+      <form class="form" data-turno="${s.start}">
+        <div class="grp"><label>${L().name}</label><input type="text" name="nombre" required maxlength="60"></div>
+        <div class="grp"><label>${L().email}</label><input type="email" name="email" required></div>
+        <label class="check"><input type="checkbox" name="esgrupo"> ${L().group_check}</label>
+        <div class="grp grupo-wrap"><label>${L().group_name}</label><input type="text" name="grupo" maxlength="40"></div>
+        <div class="actions">
+          <button type="submit" class="submit">${L().confirm}</button>
+          <button type="button" class="cancel">${L().cancel}</button>
+        </div>
+      </form>`;
+
+    const form=slot.querySelector("form");
+    slot.querySelector(".join").onclick=()=>{
+      const open=form.classList.contains("open");
+      document.querySelectorAll(".form.open").forEach(f=>f.classList.remove("open"));
+      if(!open){form.classList.add("open");form.querySelector("input").focus();}
+    };
+    slot.querySelector(".cancel").onclick=()=>form.classList.remove("open");
+    const chk=form.querySelector("input[name=esgrupo]");
+    const gw=form.querySelector(".grupo-wrap");
+    chk.onchange=()=>gw.classList.toggle("show",chk.checked);
+    form.onsubmit=ev=>enviar(ev,form,s.start);
+
+    cont.appendChild(slot);
+  });
+}
+
+async function enviar(ev,form,turno){
+  ev.preventDefault();
+  const btn=form.querySelector(".submit");
+  const esgrupo=form.esgrupo.checked;
+  const datos={
+    fecha:diaSel, turno:turno,
+    nombre:form.nombre.value.trim(),
+    email:form.email.value.trim(),
+    grupo:esgrupo?form.grupo.value.trim():""
+  };
+  if(!datos.nombre||!datos.email) return;
+  btn.disabled=true; btn.textContent="…";
+
+  if(!CONFIG.endpoint){
+    INSCRIPCIONES.push(datos); form.classList.remove("open"); render(); return;
+  }
+  try{
+    const p=new URLSearchParams();
+    Object.entries(datos).forEach(([k,v])=>p.append(k,v));
+    await fetch(CONFIG.endpoint,{method:"POST",body:p});
+    INSCRIPCIONES.push(datos);
+    form.classList.remove("open");
+    render();
+  }catch(e){
+    btn.disabled=false; btn.textContent=L().confirm;
+    alert(L().error);
+  }
+}
+
+function setLang(l){
+  lang=l;
+  document.getElementById("lang-es").classList.toggle("on",l==="es");
+  document.getElementById("lang-en").classList.toggle("on",l==="en");
+  aplicarTextos(); render();
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function escAttr(s){return esc(s);}
+
+cargar();
+</script>
+</body>
+</html>
